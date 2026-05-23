@@ -1,20 +1,19 @@
 import { Router } from 'express';
-import {
-  getAllMcDonaldsCompanies,
-  getMcDonaldsCompanyById,
-  postMcDonaldsCompany,
-  putMcDonaldsCompany,
-  deleteMcDonaldsCompany,
-  getMcDonaldsCompaniesByCountry
+import { 
+  obtenerProductos, 
+  crearProducto, 
+  eliminarProducto,
+  obtenerProductoPorId,
+  actualizarProducto
 } from '../controllers/mcdonalds.controllers.js';
 
 const router = Router();
 
-router.get('/', getAllMcDonaldsCompanies);
-router.post('/', postMcDonaldsCompany);
-router.get('/pais/:pais', getMcDonaldsCompaniesByCountry);
-router.get('/:id', getMcDonaldsCompanyById);
-router.put('/:id', putMcDonaldsCompany);
-router.delete('/:id', deleteMcDonaldsCompany);
+// Rutas completas para la gestión del recurso de tu examen parcial
+router.get('/', obtenerProductos);
+router.get('/:id', obtenerProductoPorId);
+router.post('/', crearProducto);
+router.put('/:id', actualizarProducto);
+router.delete('/:id', eliminarProducto);
 
 export default router;

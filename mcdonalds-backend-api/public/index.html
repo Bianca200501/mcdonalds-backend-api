@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>McDonald's Premium Menú Datastore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --mcd-red: #DA291C;
+            --mcd-gold: #FFBC0D;
+            --mcd-dark: #222222;
+        }
+        body {
+            background-color: #f4f4f4;
+            font-family: 'Poppins', sans-serif;
+        }
+        .mcd-navbar {
+            background-color: var(--mcd-dark);
+            border-bottom: 5px solid var(--mcd-gold);
+            padding: 12px 30px;
+        }
+        .logo-m {
+            color: var(--mcd-gold);
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-decoration: none;
+            line-height: 1;
+            font-style: italic;
+        }
+        .logo-text {
+            color: white;
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin-left: 10px;
+        }
+        .hero-banner {
+            background: linear-gradient(135deg, var(--mcd-red) 70%, #b82015 100%);
+            border-radius: 24px;
+            padding: 40px;
+            color: white;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 30px rgba(218, 41, 28, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            border: none;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.1);
+        }
+        .product-img-container {
+            background-color: #fcfcfc;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            position: relative;
+        }
+        .product-img {
+            max-height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover .product-img {
+            transform: scale(1.1) rotate(3deg);
+        }
+        .category-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255,255,255,0.9);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--mcd-dark);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .price-tag {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--mcd-red);
+        }
+        .btn-mcd {
+            background-color: var(--mcd-gold);
+            color: var(--mcd-dark);
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 25px;
+            box-shadow: 0 5px 15px rgba(255, 188, 13, 0.3);
+            transition: all 0.2s;
+        }
+        .btn-mcd:hover {
+            background-color: #e5a90b;
+        }
+        .btn-delete {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ffffff;
+            color: #dc3545;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            z-index: 10;
+        }
+        .btn-delete:hover {
+            background: #dc3545;
+            color: white;
+        }
+        .form-panel {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            border: 2px solid #eeeeee;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="mcd-navbar d-flex justify-content-between align-items-center shadow-sm">
+        <div class="d-flex align-items-center">
+            <span class="logo-m">M</span>
+            <span class="logo-text">Me encantas más / Control Center</span>
+        </div>
+        <div>
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">
+                <i class="fa-solid fa-cloud me-1"></i> MongoDB Atlas Live
+            </span>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="hero-banner d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="fw-black m-0 display-5" style="font-weight: 900;">Menú Digital Interactivo</h1>
+                <p class="fs-5 m-0 opacity-75">Agrega, visualiza y remueve productos de la base de datos cloud en tiempo real.</p>
+            </div>
+            <button id="btnSincronizar" class="btn btn-light fw-bold text-danger px-4 py-3 rounded-pill shadow">
+                <i class="fa-solid fa-rotate me-2"></i>Actualizar Tablero
+            </button>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="form-panel position-sticky" style="top: 30px;">
+                    <h3 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-burger me-2 text-warning"></i>Cocina / Nuevo Ítem</h3>
+                    <form id="formProducto">
+                        <div class="mb-3">
+                            <label class="form-label text-secondary small fw-bold">Nombre comercial del producto</label>
+                            <input type="text" id="nombre" class="form-control form-control-lg border-2" placeholder="Ej: Cuarto de Libra con Queso" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary small fw-bold">Precio al público ($)</label>
+                            <input type="number" step="0.01" id="precio" class="form-control form-control-lg border-2" placeholder="0.00" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-secondary small fw-bold">Categoría de Menú</label>
+                            <select id="categoria" class="form-select form-select-lg border-2">
+                                <option value="Hamburguesas">🍔 Hamburguesas</option>
+                                <option value="Papas">🍟 Papas Fritas</option>
+                                <option value="Bebidas">🥤 Bebidas Frías</option>
+                                <option value="Postres">🍦 Postres y Helados</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-mcd w-100 py-3 text-uppercase fw-black">
+                            <i class="fa-solid fa-fire me-2"></i>Publicar en Pantallas
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold text-dark m-0">Productos en Exhibición (<span id="txtTotal">0</span>)</h4>
+                    <span id="txtStatus" class="badge bg-dark px-3 py-2">Estado: Conectado</span>
+                </div>
+                
+                <div class="row g-4" id="contenedorMenu">
+                    <div class="col-12 text-center text-muted py-5">
+                        <i class="fa-solid fa-spinner fa-spin fa-3x text-warning mb-3"></i>
+                        <p>Extrayendo el menú de McDonald's desde MongoDB Atlas...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sincronizado exactamente con el enrutador de Express global
+        const API_URL = '/api/productos'; 
+
+        function obtenerImagen(categoria, nombre) {
+            const n = nombre.toLowerCase();
+            if (categoria === 'Hamburguesas' || n.includes('mac') || n.includes('burger') || n.includes('libra')) {
+                return 'https://www.mcdonalds.com.mx/uploads/Big_Mac_d4d9be253d.png';
+            } else if (categoria === 'Papas' || n.includes('papa')) {
+                return 'https://www.mcdonalds.com.mx/uploads/Papas_Medianas_999b1103c1.png';
+            } else if (categoria === 'Bebidas' || n.includes('coca') || n.includes('soda') || n.includes('jugo')) {
+                return 'https://www.mcdonalds.com.mx/uploads/Coca_Cola_Mediana_5b9dbf83c1.png';
+            } else if (categoria === 'Postres' || n.includes('helado') || n.includes('sundae') || n.includes('mcflurry') || n.includes('cono')) {
+                return 'https://www.mcdonalds.com.mx/uploads/Mc_Flurry_Oreo_3b2d184004.png';
+            }
+            return 'https://www.mcdonalds.com.mx/uploads/Big_Mac_d4d9be253d.png';
+        }
+
+        async function cargarMenu() {
+            const contenedor = document.getElementById('contenedorMenu');
+            const txtTotal = document.getElementById('txtTotal');
+            const txtStatus = document.getElementById('txtStatus');
+            
+            try {
+                const response = await fetch(API_URL);
+                const resultado = await response.json();
+                
+                if (resultado.success && resultado.datos) {
+                    txtTotal.textContent = resultado.datos.length;
+                    txtStatus.textContent = "API OK (200)";
+                    txtStatus.className = "badge bg-success";
+                    
+                    if (resultado.datos.length === 0) {
+                        contenedor.innerHTML = `
+                            <div class="col-12 text-center py-5 bg-white rounded-4 border">
+                                <i class="fa-solid fa-store-slash fa-3x text-muted mb-3"></i>
+                                <p class="text-muted fw-bold m-0">El mostrador está vacío. ¡Agrega el primer producto!</p>
+                            </div>`;
+                        return;
+                    }
+                    
+                    contenedor.innerHTML = ''; 
+                    
+                    resultado.datos.forEach(prod => {
+                        const imgUrl = obtenerImagen(prod.categoria, prod.nombre);
+                        contenedor.innerHTML += `
+                            <div class="col-md-6 col-xl-4">
+                                <div class="card product-card h-100">
+                                    <button onclick="eliminarItem('${prod._id}')" class="btn-delete" title="Eliminar">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                    <div class="product-img-container">
+                                        <span class="category-badge">${prod.categoria}</span>
+                                        <img src="${imgUrl}" alt="${prod.nombre}" class="product-img">
+                                    </div>
+                                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                                        <h5 class="fw-bold text-dark text-capitalize mb-2">${prod.nombre}</h5>
+                                        <div class="d-flex justify-content-between align-items-center mt-3">
+                                            <span class="price-tag">$${Number(prod.precio).toFixed(2)}</span>
+                                            <span class="small text-success fw-bold"><i class="fa-solid fa-circle me-1"></i> Stock Cloud</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+            } catch (error) {
+                txtStatus.textContent = "Error de Conexión";
+                txtStatus.className = "badge bg-danger";
+                contenedor.innerHTML = `
+                    <div class="col-12 alert alert-danger text-center border-2">
+                        <i class="fa-solid fa-triangle-exclamation fa-2x mb-2"></i>
+                        <p class="m-0 fw-bold">Error de sincronización con la API.</p>
+                    </div>`;
+            }
+        }
+
+        document.getElementById('formProducto').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const producto = {
+                nombre: document.getElementById('nombre').value,
+                precio: parseFloat(document.getElementById('precio').value),
+                categoria: document.getElementById('categoria').value
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(producto)
+                });
+                if (response.ok) {
+                    document.getElementById('formProducto').reset();
+                    cargarMenu();
+                }
+            } catch (error) {
+                alert("Error al guardar: " + error.message);
+            }
+        });
+
+        async function eliminarItem(id) {
+            if (!confirm("¿Desea borrar este producto de MongoDB Atlas?")) return;
+            try {
+                const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                if (response.ok) cargarMenu();
+            } catch (error) {
+                alert("Error al borrar: " + error.message);
+            }
+        }
+
+        document.getElementById('btnSincronizar').addEventListener('click', cargarMenu);
+        window.addEventListener('DOMContentLoaded', cargarMenu);
+    </script>
+</body>
+</html>

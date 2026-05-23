@@ -1,17 +1,14 @@
 import mongoose from 'mongoose';
 
-const conectarMongoDB = async () => {
+export const dbConnection = async () => {
   try {
+    // Tu cadena de conexión real extraída de tu .env original
+    const dbUrl = "mongodb://admin:Bianca200527@ac-ueg3wu9-shard-00-00.pzupmq8.mongodb.net:27017,ac-ueg3wu9-shard-00-01.pzupmq8.mongodb.net:27017,ac-ueg3wu9-shard-00-02.pzupmq8.mongodb.net:27017/mcdonalds?ssl=true&replicaSet=atlas-xcabhx-shard-0&authSource=admin&appName=Cluster0";
     
-    const mongoUri = process.env.MONGODB_CNN || 'mongodb://127.0.0.1:27017/mcdonalds-backend-api';
-
-    await mongoose.connect(mongoUri);
-
-    console.log('◇ Conexión a MongoDB exitosa');
+    await mongoose.connect(dbUrl);
+    console.log('🟢 Base de datos de McDonald\'s conectada exitosamente a MongoDB Atlas');
   } catch (error) {
-    console.error('Error al conectar con MongoDB:', error.message);
-    process.exit(1);
+    console.error('🔴 Error al conectar la base de datos:', error.message);
+    throw new Error('Error al iniciar la base de datos');
   }
 };
-
-export { conectarMongoDB };

@@ -1,9 +1,19 @@
 import { Router } from 'express';
-import mcdonaldsRouter from './mcdonalds.routes.js'; //  ¡Aquí pones el nuevo nombre!
+import { 
+  obtenerProductos, 
+  crearProducto, 
+  eliminarProducto,
+  obtenerProductoPorId,
+  actualizarProducto
+} from '../controllers/mcdonalds.controllers.js';
 
 const router = Router();
 
-// Vincula tus nuevas rutas al endpoint /api/mcdonalds
-router.use('/mcdonalds', mcdonaldsRouter);
+// Agregamos '/productos' para que encaje perfecto con app.use('/api', indexRoutes) de app.js
+router.get('/productos', obtenerProductos);
+router.get('/productos/:id', obtenerProductoPorId);
+router.post('/productos', crearProducto);
+router.put('/productos/:id', actualizarProducto);
+router.delete('/productos/:id', eliminarProducto);
 
 export default router;
